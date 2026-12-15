@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import { Clapperboard } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -71,7 +72,7 @@ import { useScreenRecordingContext } from "@/components/ScreenRecorder/ScreenRec
 
 const PROJECTS_PER_PAGE = 8;
 const shareUrlFor = (token: string) =>
-  `${window.location.origin}/share/${token}`;
+  `${shareOrigin()}/share/${token}`;
 
 const formatDay = (value?: string) =>
   value

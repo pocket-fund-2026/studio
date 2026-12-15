@@ -1,0 +1,66 @@
+name: studio
+x-core: &core
+  build: { context: .., dockerfile: local/Dockerfile, target: core }
+  restart: unless-stopped
+  depends_on: [postgres, redis, livekit, garage]
+  environment: &env
+    NODE_ENV: development
+    DATABASE_URL: postgresql://studio:${PG_PASSWORD}@postgres:5432/studio
+    REDIS_URL: redis://redis:6379
+    PUBLIC_URL: ${PUBLIC_URL}
+    WEB_URL: ${PUBLIC_URL},http://localhost:3000
+    AUTH_SECRET: ${AUTH_SECRET}
+    SELFHOST_ENCRYPTION_KEY: ${SELFHOST_ENCRYPTION_KEY}
+    ALLOW_SIGNUP: "false"
+    LIVEKIT_URL: ${LIVEKIT_URL}
+    LIVEKIT_INTERNAL_URL: http://livekit:7880
+    LIVEKIT_API_KEY: ${LK_KEY}
+    LIVEKIT_API_SECRET: ${LK_SECRET}
+    S3_ENDPOINT: http://garage:3900
+    S3_PUBLIC_ENDPOINT: ${PUBLIC_URL}
+    S3_REGION: garage
+    R2_ACCOUNT_ID: local
+    R2_ACCESS_KEY_ID: ${GARAGE_KEY_ID}
+    R2_SECRET_ACCESS_KEY: ${GARAGE_SECRET}
+    R2_BUCKET: studio
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: studio, POSTGRES_PASSWORD: "${PG_PASSWORD}", POSTGRES_DB: studio }
+    volumes: ["./data/postgres:/var/lib/postgresql/data"]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    volumes: ["./data/redis:/data"]
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    environment:
+      LIVEKIT_CONFIG: |
+        port: 7880
+        rtc: { tcp_port: 7881, udp_port: 7882, use_external_ip: true }
+        keys: { "${LK_KEY}": "${LK_SECRET}" }
+        webhook: { api_key: "${LK_KEY}", urls: ["http://api:4000/api/livekit/webhook"] }
+    ports: ["7881:7881/tcp", "7882:7882/udp"]
+  garage: # S3 storage. Everything recorded lives in ./data/garage on this computer.
+    image: dxflrs/garage:v1.0.1
+    restart: unless-stopped
+    volumes: ["./data/garage.toml:/etc/garage.toml:ro", "./data/garage:/var/lib/garage"]
+  api:
+    <<: *core
+    command: sh -c "pnpm exec prisma migrate deploy && pnpm exec tsx src/index.ts"
+  worker:
+    <<: *core
+    command: pnpm exec tsx src/worker.ts
+  gateway:
+    build: { context: .., dockerfile: local/Dockerfile, target: gateway }
+    restart: unless-stopped
+    ports: ["3000:80"]
+  tunnel: # public share link (random trycloudflare.com URL per start). Skip with ./start.sh --no-share
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://gateway:80
+    profiles: ["share"]

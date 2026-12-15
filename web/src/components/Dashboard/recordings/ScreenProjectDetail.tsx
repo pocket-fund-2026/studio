@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import LocalScreenPreview from "./LocalScreenPreview";
 import { useScreenRecordingContext } from "@/components/ScreenRecorder/ScreenRecordingProvider";
 import { useEffect, useRef, useState, type Ref } from "react";
@@ -47,7 +48,7 @@ import InlineTitle, {
 
 /** Public URL a share token resolves to (the SharedRecordingPage route). */
 const shareUrlFor = (token: string) =>
-  `${window.location.origin}/share/${token}`;
+  `${shareOrigin()}/share/${token}`;
 
 const triggerBrowserDownload = (url: string) => {
   const a = document.createElement("a");

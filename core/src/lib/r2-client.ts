@@ -48,3 +48,25 @@ export function getR2Client(): S3Client {
 
 	return cachedClient;
 }
+
+let publicClient: S3Client | null = null;
+
+/**
+ * Client for signing URLs the BROWSER will fetch. With S3_PUBLIC_ENDPOINT set
+ * (laptop mode: storage sits behind a tunnel for guests) the signature must
+ * name the public host; server-side reads keep the internal endpoint.
+ */
+export function presignClient(client: S3Client, internal = false): S3Client {
+	const endpoint = process.env.S3_PUBLIC_ENDPOINT;
+	if (!endpoint || internal || client !== cachedClient) return client;
+	publicClient ??= new S3Client({
+		region: process.env.S3_REGION || "us-east-1",
+		endpoint,
+		forcePathStyle: true,
+		credentials: {
+			accessKeyId: accessKeyId as string,
+			secretAccessKey: secretAccessKey as string,
+		},
+	});
+	return publicClient;
+}

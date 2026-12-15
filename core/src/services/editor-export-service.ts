@@ -477,7 +477,7 @@ async function resolveInputs(
 		!audioOnly && totalBytes > 0 && totalBytes <= LOCAL_COPY_LIMIT_BYTES;
 	const fetchFile = async (key: string, name: string) => {
 		if (!copyLocally) {
-			return presignGet(key, { expiresInSeconds: URL_TTL_SECONDS });
+			return presignGet(key, { expiresInSeconds: URL_TTL_SECONDS, internal: true });
 		}
 		const file = path.join(dir, `${name}${path.extname(key)}`);
 		await downloadObjectToFile(key, file);

@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { FiClock, FiCopy, FiExternalLink, FiMessageSquare, FiX } from "react-icons/fi";
@@ -59,7 +60,7 @@ function ReviewLinks({ sessionId, editId }: Pick<ReviewPanelProps, "sessionId" |
 
   const copyLink = async (path: string) => {
     try {
-      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
+      await navigator.clipboard.writeText(new URL(path, shareOrigin()).href);
       toast.success("Review link copied.");
     } catch {
       toast.error("Open the review to copy its URL.");

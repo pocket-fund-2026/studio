@@ -31,7 +31,11 @@ const handle =
 		}
 	};
 
-router.get("/status", handle(async () => ({ needsSetup: await needsSetup() })));
+router.get("/status", handle(async () => ({
+		needsSetup: await needsSetup(),
+		// Set when the studio runs on a laptop behind a tunnel: the link guests can open.
+		publicUrl: process.env.PUBLIC_URL || null,
+	})));
 router.post(
 	"/signup",
 	limiter,

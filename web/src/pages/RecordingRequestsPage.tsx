@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { FiArrowLeft, FiCopy, FiInbox, FiLink2 } from "react-icons/fi";
@@ -51,7 +52,7 @@ function RequestCard({
   const { status, submissions } = request;
   const link = new URL(
     `/recording-request/${request.token}`,
-    window.location.origin,
+    shareOrigin(),
   );
 
   async function copyLink() {

@@ -1,3 +1,4 @@
+import { socketUrl } from "@/lib/shareOrigin";
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { io } from "socket.io-client";
@@ -17,7 +18,7 @@ export const useRealtimeRecordingComments = (
     if (!shareToken) return;
 
     const socket = io(
-      import.meta.env.VITE_API_SOCKET_URL || "http://localhost:4000",
+      socketUrl(),
       { transports: ["websocket", "polling"] },
     );
     const queryKey =

@@ -76,7 +76,7 @@ function getLiveKitConfig() {
 }
 
 function getRoomServiceClient(infra: LiveKitInfra) {
-	const serviceUrl = infra.url
+	const serviceUrl = (process.env.LIVEKIT_INTERNAL_URL || infra.url)
 		.replace(/^wss:\/\//, "https://")
 		.replace(/^ws:\/\//, "http://");
 

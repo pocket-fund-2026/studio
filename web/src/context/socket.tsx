@@ -1,3 +1,4 @@
+import { socketUrl } from "@/lib/shareOrigin";
 /**
  * SOCKET.IO CLIENT CONTEXT
  *
@@ -122,7 +123,7 @@ export const SocketProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // Connect to the backend socket server
     const connection: SocketType = io(
-      import.meta.env.VITE_API_SOCKET_URL || "http://localhost:4000",
+      socketUrl(),
       {
         transports: ["websocket", "polling"], // Try WebSocket first, fallback to polling
         autoConnect: true,

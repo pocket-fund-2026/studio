@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import React, { useState, useEffect, useRef } from "react";
 import { X, SquarePen, Link2, Hash, Mail } from "lucide-react";
 import { useParams } from "react-router-dom";
@@ -42,7 +43,7 @@ const InfoSidebar: React.FC<SidebarContentProps> = ({ onClose }) => {
   const titleTextareaRef = useRef<HTMLTextAreaElement | null>(null);
   const descriptionTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  const inviteLink = `${window.location.origin}/${roomId}`;
+  const inviteLink = `${shareOrigin()}/${roomId}`;
 
   useEffect(() => {
     if (spaceData) {

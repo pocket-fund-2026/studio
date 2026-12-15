@@ -1,3 +1,4 @@
+import { shareOrigin } from "@/lib/shareOrigin";
 import {
   ParticipantTile,
   RoomAudioRenderer,
@@ -186,7 +187,7 @@ interface InvitePanelProps {
 const InvitePanel = ({ roomCode, spaceId, onDismiss }: InvitePanelProps) => {
   const [copied, setCopied] = useState(false);
   const [email, setEmail] = useState("");
-  const inviteLink = `${window.location.origin}/${roomCode}`;
+  const inviteLink = `${shareOrigin()}/${roomCode}`;
   const sendInvite = useSendSpaceInvite(spaceId);
 
   const handleCopy = async () => {

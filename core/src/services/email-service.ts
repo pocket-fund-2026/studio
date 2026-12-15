@@ -100,7 +100,7 @@ function escapeHtml(value: string): string {
 }
 
 function webBaseUrl(): string {
-	return (process.env.WEB_URL ?? "").replace(/\/$/, "");
+	return (process.env.WEB_URL ?? "").split(",")[0]?.trim() ?? "".replace(/\/$/, "");
 }
 
 function formatDate(date: Date): string {

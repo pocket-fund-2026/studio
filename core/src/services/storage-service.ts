@@ -19,6 +19,7 @@ import {
 	PutObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { presignClient } from "../lib/r2-client.ts";
 import {
 	type R2Infra,
 	resolveR2CandidatesForKey,
@@ -161,7 +162,7 @@ export async function presignPut(
 		...(createOnly ? { IfNoneMatch: "*" } : {}),
 	});
 
-	return getSignedUrl(r2.client, command, {
+	return getSignedUrl(presignClient(r2.client), command, {
 		expiresIn: PUT_URL_TTL_SECONDS,
 		signableHeaders: new Set([
 			"content-type",
@@ -178,7 +179,12 @@ export async function presignPut(
  */
 export async function presignGet(
 	key: string,
-	opts?: { downloadName?: string; expiresInSeconds?: number },
+	opts?: {
+		downloadName?: string;
+		expiresInSeconds?: number;
+		/** Fetched by our own server (ffmpeg), not a browser. */
+		internal?: boolean;
+	},
 ): Promise<string> {
 	const r2 = await resolveR2ForRead(key);
 	const command = new GetObjectCommand({
@@ -189,7 +195,7 @@ export async function presignGet(
 			: undefined,
 	});
 
-	return getSignedUrl(r2.client, command, {
+	return getSignedUrl(presignClient(r2.client, opts?.internal), command, {
 		expiresIn: opts?.expiresInSeconds ?? GET_URL_TTL_SECONDS,
 	});
 }
