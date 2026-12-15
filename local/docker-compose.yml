@@ -24,16 +24,22 @@ x-core: &core
     R2_SECRET_ACCESS_KEY: ${GARAGE_SECRET}
     R2_BUCKET: studio
     GROQ_API_KEY: ${GROQ_API_KEY:-}
+    WORKER_CONCURRENCY: 1   # one media job at a time; raise on a big machine
+    FFMPEG_THREADS: 2
 
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment: { POSTGRES_USER: studio, POSTGRES_PASSWORD: "${PG_PASSWORD}", POSTGRES_DB: studio }
+    mem_reservation: 256m
+    command: postgres -c shared_buffers=32MB -c max_connections=30 -c work_mem=2MB -c maintenance_work_mem=32MB -c effective_cache_size=128MB
     volumes: ["./data/postgres:/var/lib/postgresql/data"]
   redis:
     image: redis:7-alpine
     restart: unless-stopped
+    mem_reservation: 96m
+    command: redis-server --save 60 1000
     volumes: ["./data/redis:/data"]
   livekit:
     image: livekit/livekit-server:latest
@@ -44,23 +50,29 @@ services:
         rtc: { tcp_port: 7881, udp_port: 7882, use_external_ip: true }
         keys: { "${LK_KEY}": "${LK_SECRET}" }
         webhook: { api_key: "${LK_KEY}", urls: ["http://api:4000/api/livekit/webhook"] }
+    mem_reservation: 256m
     ports: ["7881:7881/tcp", "7882:7882/udp"]
   garage: # S3 storage. Everything recorded lives in ./data/garage on this computer.
     image: dxflrs/garage:v1.0.1
     restart: unless-stopped
+    mem_reservation: 128m
     volumes: ["./data/garage.toml:/etc/garage.toml:ro", "./data/garage:/var/lib/garage"]
   api:
     <<: *core
-    command: sh -c "pnpm exec prisma migrate deploy && pnpm exec tsx src/index.ts"
+    mem_reservation: 384m
+    command: sh -c "pnpm exec prisma migrate deploy && node dist/index.js"
   worker:
     <<: *core
-    command: pnpm exec tsx src/worker.ts
+    mem_reservation: 1g
+    command: node dist/worker.js
   gateway:
     build: { context: .., dockerfile: local/Dockerfile, target: gateway }
     restart: unless-stopped
+    mem_reservation: 32m
     ports: ["3000:80"]
   tunnel: # public share link (random trycloudflare.com URL per start). Skip with ./start.sh --no-share
     image: cloudflare/cloudflared:latest
     restart: unless-stopped
     command: tunnel --no-autoupdate --url http://gateway:80
+    mem_reservation: 64m
     profiles: ["share"]

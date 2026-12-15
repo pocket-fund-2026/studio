@@ -18,4 +18,4 @@ RUN corepack enable && apt-get update && apt-get install -y --no-install-recomme
 WORKDIR /app/core
 COPY core ./
 COPY local/set-cors.mjs ./set-cors.mjs
-RUN pnpm install --frozen-lockfile && DATABASE_URL=postgresql://x@x/x pnpm exec prisma generate
+RUN pnpm install --frozen-lockfile && DATABASE_URL=postgresql://x@x/x pnpm exec prisma generate && pnpm build
