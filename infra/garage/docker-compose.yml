@@ -1,0 +1,11 @@
+services:
+  garage:
+    image: dxflrs/garage:v1.0.1
+    container_name: studio-garage
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3900:3900"
+    volumes:
+      - ./garage.toml:/etc/garage.toml:ro
+      - ./data/meta:/var/lib/garage/meta
+      - ./data/data:/var/lib/garage/data

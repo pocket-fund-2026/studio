@@ -36,7 +36,7 @@ export function getR2Client(): S3Client {
 
 	if (!cachedClient) {
 		cachedClient = new S3Client({
-			region: process.env.S3_ENDPOINT ? "us-east-1" : "auto",
+			region: process.env.S3_REGION || (process.env.S3_ENDPOINT ? "us-east-1" : "auto"),
 			endpoint: R2_ENDPOINT,
 			forcePathStyle: Boolean(process.env.S3_ENDPOINT),
 			credentials: {

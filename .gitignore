@@ -39,3 +39,7 @@ coverage/
 /openside.md
 infra/livekit.yaml
 .vercel
+infra/garage.env
+infra/garage/data/
+infra/garage/*.toml
+infra/garage/meta/

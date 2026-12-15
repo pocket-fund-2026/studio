@@ -1,0 +1,11 @@
+[Unit]
+Description=Studio media worker
+After=network.target postgresql.service docker.service
+[Service]
+WorkingDirectory=/root/studio/core
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ExecStart=/usr/bin/pnpm exec tsx src/worker.ts
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

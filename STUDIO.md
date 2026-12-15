@@ -22,3 +22,9 @@ Local login replaces Clerk; every account has all features, no billing, no limit
 Import this repo at the repo root (the web build imports `core/src/editor-shared`; root `vercel.json` handles it), and set `VITE_API_URL=https://<your-api>/api` and
 `VITE_API_SOCKET_URL=https://<your-api>`. The API, workers, Postgres, Redis and LiveKit can't run on Vercel;
 the login screen only works once `VITE_API_URL` points at a running API over HTTPS.
+
+## Live deployment on this VPS (https, no tunnel)
+- App + API: https://studio.178-104-65-170.sslip.io:8443 (443 is taken by task-board, so 8443)
+- LiveKit signalling wss://lk.…:8443; media 7881/tcp + 7882/udp (ufw opened)
+- Storage: Garage S3 at https://s3.…:8443 (infra/garage; secrets in infra/garage.env, not in git)
+- systemd `studio-api`, `studio-worker`; docker redis/livekit/garage restart on boot. Copies in infra/systemd, infra/nginx.
