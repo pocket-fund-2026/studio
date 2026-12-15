@@ -82,7 +82,7 @@ export function removeParticipantFromRoom(
 export function initSocket(httpServer: HTTPServer) {
 	const io = new SocketIOServer(httpServer, {
 		cors: {
-			origin: process.env.WEB_URL || "http://localhost:3000",
+			origin: (process.env.WEB_URL || "http://localhost:3000").split(","),
 			methods: ["GET", "POST", "PUT", "DELETE", "PATCH"],
 			allowedHeaders: ["Content-Type", "Authorization"],
 			credentials: true,

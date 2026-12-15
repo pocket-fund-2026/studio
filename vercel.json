@@ -1,0 +1,6 @@
+{
+  "installCommand": "cd web && pnpm install",
+  "buildCommand": "cd web && pnpm build",
+  "outputDirectory": "web/dist/client",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

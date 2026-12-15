@@ -19,6 +19,6 @@ Local login replaces Clerk; every account has all features, no billing, no limit
     cd core && SEED_EMAIL=you@x.com SEED_PASSWORD=... SEED_NAME=You pnpm seed
 
 ## Vercel (UI only)
-Import this repo with **Root Directory = web**, and set `VITE_API_URL=https://<your-api>/api` and
+Import this repo at the repo root (the web build imports `core/src/editor-shared`; root `vercel.json` handles it), and set `VITE_API_URL=https://<your-api>/api` and
 `VITE_API_SOCKET_URL=https://<your-api>`. The API, workers, Postgres, Redis and LiveKit can't run on Vercel;
 the login screen only works once `VITE_API_URL` points at a running API over HTTPS.

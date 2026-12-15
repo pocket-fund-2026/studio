@@ -35,7 +35,7 @@ app.set("trust proxy", getTrustProxyHops());
 // ahead of the raw-body webhook routers below.
 app.use(
 	cors({
-		origin: process.env.WEB_URL || "http://localhost:3000",
+		origin: (process.env.WEB_URL || "http://localhost:3000").split(","),
 		methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],
 		allowedHeaders: ["Content-Type", "Authorization"],
 		credentials: true,

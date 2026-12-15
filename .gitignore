@@ -38,3 +38,4 @@ coverage/
 # Local maintainer handbook
 /openside.md
 infra/livekit.yaml
+.vercel
