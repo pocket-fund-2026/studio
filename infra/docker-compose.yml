@@ -1,0 +1,14 @@
+# Local services for the studio: Redis (queues), LiveKit (calls), MinIO (S3 storage).
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    ports: ["127.0.0.1:6379:6379"]
+    volumes: ["redis:/data"]
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    command: --config /etc/livekit.yaml
+    network_mode: host # WebRTC needs real UDP ports
+    volumes: ["./livekit.yaml:/etc/livekit.yaml:ro"]
+volumes: { redis: {} }
