@@ -68,8 +68,8 @@ export default function LoginPage() {
         <input className={input} type="email" placeholder="Email" required
           value={email} onChange={(e) => setEmail(e.target.value)}
           autoComplete="email" />
-        <input className={input} type="password" placeholder="Password (8+ characters)"
-          required minLength={8} value={password}
+        <input className={input} type="password" placeholder="Password"
+          required minLength={6} value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete={setup ? "new-password" : "current-password"} />
         {error && <p className="text-sm text-danger">{error}</p>}

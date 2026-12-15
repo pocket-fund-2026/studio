@@ -6,7 +6,7 @@ import {
 	signToken,
 } from "../lib/auth-token.ts";
 
-const MIN_PASSWORD = 8;
+const MIN_PASSWORD = 6;
 
 /** The signed-in user's row. The token subject is User.id. */
 export async function findOrCreateUser(authUser: AuthUserClaims) {
