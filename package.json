@@ -1,0 +1,6 @@
+{
+  "name": "studio",
+  "private": true,
+  "engines": { "node": "22.x" },
+  "packageManager": "pnpm@10.27.0"
+}
