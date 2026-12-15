@@ -1,5 +1,46 @@
 <div align="center">
 
+# Studio
+
+A self-hosted recording studio for podcasts and webinars, forked from [Openside](https://github.com/rinkitadhana/openside) (MIT).
+Host a room, send guests a link, record each person on their own track. No accounts for guests, no limits, no billing.
+
+</div>
+
+## Run it on your laptop
+
+You need **Docker** ([Docker Desktop](https://www.docker.com/products/docker-desktop/); on Windows use WSL2) and ~5 GB of free disk.
+
+```bash
+git clone https://github.com/pocket-fund-2026/studio.git
+cd studio/local
+./start.sh            # first run builds everything, a few minutes
+```
+
+It prints two links:
+
+- `http://localhost:3000` is your studio. The first account you create owns it.
+- `https://….trycloudflare.com` is the **share link** for guests. Open a room, copy the invite link shown inside it, send it. It changes every time you start. `./start.sh --no-share` keeps everything local.
+
+Recordings are saved on your own disk in `local/data/garage`; download finished files from the app. Stop with `docker compose --profile share down` (run in `local/`).
+
+**Guests outside your Wi-Fi:** video and audio travel over ports `7881/tcp` and `7882/udp`, not the share link. Forward those two ports on your router to your computer, or guests will connect but get no picture or sound. Guests on your own network need nothing.
+
+**AI transcripts and captions:** add `GROQ_API_KEY=your-key` to `local/.env` and run `./start.sh` again. Never commit that file.
+
+### Install it with Claude Code
+
+Paste this into [Claude Code](https://claude.com/claude-code) on your laptop:
+
+> Clone https://github.com/pocket-fund-2026/studio (use `gh repo clone` if it's private). Read `local/LOCAL.md`. Make sure Docker is installed and running, then run `local/start.sh`. When it finishes, tell me the localhost link and the share link, and remind me to forward ports 7881/tcp and 7882/udp if I want guests outside my network. Don't commit anything from `local/.env`.
+
+Known gaps: livestreaming to YouTube/Twitch needs LiveKit Egress (not included); the local bundle was validated by config checks, not yet run end to end on a clean laptop.
+
+---
+
+## Original Openside README
+<div align="center">
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="web/public/logo/logo-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="web/public/logo/logo-light.png">
