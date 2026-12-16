@@ -49,7 +49,7 @@ if [ "${1:-}" != "--no-share" ]; then
   done; echo
   [ -n "${url:-}" ] && PUBLIC_URL=$url || echo "Could not open a share link; continuing local-only."
 fi
-export LIVEKIT_URL="${PUBLIC_URL/http/ws}"   # http->ws, https->wss
+export LIVEKIT_URL="${REMOTE_LIVEKIT_URL:-${PUBLIC_URL/http/ws}}"   # http->ws, https->wss
 
 # --- start everything ----------------------------------------------------------
 docker compose up -d

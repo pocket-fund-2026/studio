@@ -36,6 +36,8 @@ export function getR2Client(): S3Client {
 
 	if (!cachedClient) {
 		cachedClient = new S3Client({
+			// The default signs an empty-body CRC32 into upload URLs, which Garage rejects.
+			requestChecksumCalculation: "WHEN_REQUIRED",
 			region: process.env.S3_REGION || (process.env.S3_ENDPOINT ? "us-east-1" : "auto"),
 			endpoint: R2_ENDPOINT,
 			forcePathStyle: Boolean(process.env.S3_ENDPOINT),
@@ -60,6 +62,7 @@ export function presignClient(client: S3Client, internal = false): S3Client {
 	const endpoint = process.env.S3_PUBLIC_ENDPOINT;
 	if (!endpoint || internal || client !== cachedClient) return client;
 	publicClient ??= new S3Client({
+		requestChecksumCalculation: "WHEN_REQUIRED",
 		region: process.env.S3_REGION || "us-east-1",
 		endpoint,
 		forcePathStyle: true,
