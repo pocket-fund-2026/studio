@@ -80,7 +80,10 @@ echo $! > data/ipwatch.pid
 
 # Live captions (LiveScript) while a space is live.
 [ -f data/captionwatch.pid ] && kill "$(cat data/captionwatch.pid)" 2>/dev/null || true
-if [ -x "${LIVESCRIPT_DIR:-$(pwd)/livescript}/.venv/bin/python" ]; then
+LS_DIR="${LIVESCRIPT_DIR:-$(pwd)/livescript}"
+# First start: install LiveScript (python env + speech model). Non-fatal: the studio works without it.
+[ -x "$LS_DIR/.venv/bin/python" ] || { echo "Installing live captions (one time)..."; "$LS_DIR/setup.sh" >/dev/null 2>&1 || echo "  (live captions not installed; see local/livescript/setup.sh)"; }
+if [ -x "$LS_DIR/.venv/bin/python" ]; then
   PUBLIC_URL="$PUBLIC_URL" nohup ./captionwatch.sh > data/captionwatch.log 2>&1 &
   echo $! > data/captionwatch.pid
 fi
