@@ -5,6 +5,7 @@ x-core: &core
   depends_on: [postgres, redis, livekit, garage]
   environment: &env
     NODE_ENV: development
+    TRUST_PROXY_HOPS: 2   # cloudflared -> nginx -> api, so each guest gets their own rate-limit bucket
     DATABASE_URL: postgresql://studio:${PG_PASSWORD}@postgres:5432/studio
     REDIS_URL: redis://redis:6379
     PUBLIC_URL: ${PUBLIC_URL}
@@ -47,7 +48,7 @@ services:
     environment:
       LIVEKIT_CONFIG: |
         port: 7880
-        rtc: { tcp_port: 7881, udp_port: 7882, use_external_ip: true }
+        rtc: { tcp_port: 7881, udp_port: 7882, use_external_ip: false, node_ip: ${LAN_IP:-127.0.0.1} }
         keys: { "${LK_KEY}": "${LK_SECRET}" }
         webhook: { api_key: "${LK_KEY}", urls: ["http://api:4000/api/livekit/webhook"] }
     mem_reservation: 256m

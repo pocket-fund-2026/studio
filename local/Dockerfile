@@ -1,6 +1,6 @@
 # Context = repo root. Targets: gateway (web + proxy), core (API and worker).
 FROM node:22-slim AS web
-RUN corepack enable
+RUN corepack enable && corepack prepare pnpm@10.27.0 --activate
 WORKDIR /app
 COPY web ./web
 COPY core/src/editor-shared ./core/src/editor-shared

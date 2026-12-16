@@ -38,13 +38,14 @@ api_bind_addr = "0.0.0.0:3900"
 TOML
 
 # --- public address ------------------------------------------------------------
+export LAN_IP="${LAN_IP:-$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo 127.0.0.1)}"   # LiveKit media address for browsers on this Wi-Fi
 export PUBLIC_URL=http://localhost:3000
 docker compose build
 if [ "${1:-}" != "--no-share" ]; then
   docker compose --profile share up -d gateway tunnel
   echo -n "Opening share link"
   for _ in $(seq 1 40); do
-    url=$(docker compose logs tunnel 2>&1 | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | tail -1 || true)
+    url=$(docker compose logs tunnel 2>&1 | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | grep -v '://api\.' | tail -1 || true)
     [ -n "$url" ] && break; echo -n .; sleep 2
   done; echo
   [ -n "${url:-}" ] && PUBLIC_URL=$url || echo "Could not open a share link; continuing local-only."
@@ -70,4 +71,16 @@ echo
 echo "  Studio on this computer:  http://localhost:3000   (first account you create owns it)"
 [ "$PUBLIC_URL" != "http://localhost:3000" ] && echo "  Link guests can open:     $PUBLIC_URL   (changes every time you start)"
 echo "  Recordings are stored in: $(pwd)/data/garage"
-echo "  Stop with: docker compose --profile share down"
+echo "  Stop with: kill $(cat data/ipwatch.pid); docker compose --profile share down"
+
+# Follow this computer's IP if you change networks, so calls keep connecting.
+[ -f data/ipwatch.pid ] && kill "$(cat data/ipwatch.pid)" 2>/dev/null || true
+LAN_IP="$LAN_IP" PUBLIC_URL="$PUBLIC_URL" nohup ./ipwatch.sh > data/ipwatch.log 2>&1 &
+echo $! > data/ipwatch.pid
+
+# Live captions (LiveScript) while a space is live.
+[ -f data/captionwatch.pid ] && kill "$(cat data/captionwatch.pid)" 2>/dev/null || true
+if [ -x "${LIVESCRIPT_DIR:-$(pwd)/livescript}/.venv/bin/python" ]; then
+  PUBLIC_URL="$PUBLIC_URL" nohup ./captionwatch.sh > data/captionwatch.log 2>&1 &
+  echo $! > data/captionwatch.pid
+fi

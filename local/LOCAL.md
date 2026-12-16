@@ -14,3 +14,12 @@ from the room and send it to guests. Guests need no account.
   (or point `LIVEKIT_URL`/keys at a LiveKit server on a public machine).
 - AI captions: add `GROQ_API_KEY=` to `local/.env`. Livestreaming to YouTube/Twitch needs LiveKit Egress, not included.
 - Not yet tested end to end on a clean laptop; built and checked on a Linux server only.
+
+## Live captions (LiveScript) and network changes
+- `local/livescript/` is LiveScript (MIT, from oscurprof/Realtime-Subtitles-Generator-using-Python) patched for macOS:
+  it listens to the microphone (or `LIVESCRIPT_INPUT=<device name>`, e.g. BlackHole). Run `local/livescript/setup.sh` once.
+  `captionwatch.sh` (started by `start.sh`) opens it while any space is LIVE and closes it when none is.
+  It is an on-screen overlay only: not saved to recordings and not shown to guests.
+- `ipwatch.sh` restarts LiveKit if this computer's IP changes, so media keeps connecting after a network switch.
+- Guests anywhere: put a LiveKit Cloud URL/key/secret in `local/.env` as `REMOTE_LIVEKIT_URL`, `LK_KEY`, `LK_SECRET`, and add a
+  webhook in the LiveKit dashboard pointing at `<share link>/api/livekit/webhook` (the share link changes each start).
